@@ -1,5 +1,3 @@
-// Warung Selera Jalanan: fridge/freezer sensor on an ESP32, simulated in Wokwi.
-// Sends the same JSON as the fridge-sim container, but to a public broker.
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <DHT.h>
@@ -7,8 +5,7 @@
 
 // ---- change these two lines ----
 const char* BROKER = "broker.emqx.io";
-const char* PREFIX = "warung-YOUR_ID";   // must match mosquitto.conf
-// --------------------------------
+const char* PREFIX = "warung-52227124091";   // must match mosquitto.conf
 const int BROKER_PORT = 1883;            // no login: public test broker, never send secrets
 const char* FRIDGE_ID = "wokwi-01";
 const float LIMIT_C = 5.0;
