@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "author": "Warung Selera Jalanan",
+  "editor": "wokwi",
+  "parts": [
+    {"type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {}},
+    {"type": "wokwi-dht22", "id": "dht", "top": 28.5, "left": 215, "attrs": {"temperature": "3.5", "humidity": "55"}},
+    {"type": "wokwi-lcd1602", "id": "lcd", "top": -172.8, "left": 148, "attrs": {"pins": "i2c"}},
+    {"type": "wokwi-slide-switch", "id": "door", "top": 148, "left": 332, "attrs": {"value": ""}},
+    {"type": "wokwi-led", "id": "ledRed", "top": 10, "left": -130, "attrs": {"color": "red"}},
+    {"type": "wokwi-led", "id": "ledGreen", "top": 10, "left": -190, "attrs": {"color": "limegreen"}},
+    {"type": "wokwi-resistor", "id": "r1", "top": 100, "left": -140, "rotate": 90, "attrs": {"value": "220"}},
+    {"type": "wokwi-resistor", "id": "r2", "top": 100, "left": -200, "rotate": 90, "attrs": {"value": "220"}},
+    {"type": "wokwi-buzzer", "id": "bz", "top": -20, "left": -290, "attrs": {"volume": "0.1"}}
+  ],
+  "connections": [
+    ["esp:TX", "$serialMonitor:RX", "", []],
+    ["esp:RX", "$serialMonitor:TX", "", []],
+    ["dht:VCC", "esp:3V3", "red", ["v0"]],
+    ["dht:SDA", "esp:15", "gold", ["v0"]],
+    ["dht:GND", "esp:GND.2", "black", ["v0"]],
+    ["lcd:VCC", "esp:5V", "red", ["h0"]],
+    ["lcd:GND", "esp:GND.1", "black", ["h0"]],
+    ["lcd:SDA", "esp:21", "blue", ["h0"]],
+    ["lcd:SCL", "esp:22", "purple", ["h0"]],
+    ["door:2", "esp:4", "green", ["v0"]],
+    ["door:1", "esp:GND.3", "black", ["v0"]],
+    ["ledRed:A", "esp:26", "red", ["v0"]],
+    ["ledRed:C", "r1:1", "black", ["v0"]],
+    ["r1:2", "esp:GND.1", "black", ["v0"]],
+    ["ledGreen:A", "esp:27", "limegreen", ["v0"]],
+    ["ledGreen:C", "r2:1", "black", ["v0"]],
+    ["r2:2", "esp:GND.1", "black", ["v0"]],
+    ["bz:2", "esp:25", "orange", ["v0"]],
+    ["bz:1", "esp:GND.1", "black", ["v0"]]
+  ],
+  "dependencies": {}
+}

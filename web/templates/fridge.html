@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Fridge monitor{% endblock %}
+{% block main %}
+<p class="lead"><strong>Is the milk still cold?</strong> The stall fridge reports its temperature every 5 seconds. Above 5.0 °C for three readings in a row raises an alert.</p>
+<div id="fridges"><div class="panel wait">Waiting for the first reading.</div></div>
+{% endblock %}
+{% block script %}
+<script>
+const box = document.getElementById('fridges'), LIMIT = 5;
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+function chart(values) {
+  const W = 640, H = 220, L = 38, R = 632, T = 12, B = 196;
+  const lo = Math.floor(Math.min(0, ...values)), hi = Math.ceil(Math.max(8, ...values) + .5);
+  const y = v => B - (v - lo) / (hi - lo) * (B - T), x = i => R - (values.length - 1 - i) * (R - L) / 59;
+  const step = hi - lo > 16 ? 10 : 2;
+  let grid = '';
+  for (let t = Math.ceil(lo / step) * step; t <= hi; t += step)
+    grid += `<path d="M${L} ${y(t)}H${R}" stroke="#d6e3dc"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  const line = values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+  const last = values.length - 1, color = values[last] > LIMIT ? '#c4205a' : '#2447a0';
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Last ${values.length} temperature readings in degrees Celsius">
+    <rect x="${L}" y="${T}" width="${R - L}" height="${y(LIMIT) - T}" fill="#c4205a14"/>${grid}
+    <path d="M${L} ${y(LIMIT)}H${R}" stroke="#c4205a" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="${L + 8}" y="${y(LIMIT) - 7}" style="fill:#a3123f">Limit 5.0 °C</text>
+    <path d="${line}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(last)}" cy="${y(values[last])}" r="5.5" fill="${color}" stroke="#fff" stroke-width="2"/>
+    <text x="${L}" y="${H - 6}">Older</text><text x="${R}" y="${H - 6}" text-anchor="end">Now</text></svg>`;
+}
+
+async function load() {
+  try {
+    const data = await (await fetch('/api/fridge')).json();
+    if (!data.fridges.length) {
+      box.innerHTML = `<div class="panel wait">${data.connected ? 'Waiting for the first reading.' : 'Not connected to the stall broker yet. Trying again.'}</div>`;
+      return;
+    }
+    box.innerHTML = data.fridges.map(f => {
+      const age = Math.max(0, Math.round((new Date(data.now) - new Date(f.at)) / 1000)), old = age > 25;
+      const time = new Date(f.at).toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuala_Lumpur' });
+      return `<section class="panel fridge ${old ? 'old' : f.tempC > LIMIT ? 'hot' : ''}">
+        <div><h2>${esc(f.id)}</h2><div class="temp">${f.tempC.toFixed(1)}<small> °C</small></div>
+          <dl><dt>Door</dt><dd>${f.doorOpen ? 'Open' : 'Closed'}</dd><dt>Reading</dt><dd>${time}${old ? ', no signal since' : ''}</dd></dl></div>
+        <div>${chart(f.history)}</div>
+        ${f.alert ? `<div class="alarm" role="status">${esc(f.alert.message)}</div>` : ''}</section>`;
+    }).join('');
+  } catch { /* keep the last view and try again */ }
+}
+load(); setInterval(load, 2500);
+</script>
+{% endblock %}

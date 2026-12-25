@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "_art.html" import art %}
+{% block title %}Order food and drinks{% endblock %}
+{% block main %}
+<p class="lead"><strong>Hot from the stall to your office</strong> Pick your food, tell the rider where you are, then follow the motorbike on the delivery page.</p>
+<div class="shop">
+  <div>
+    {% for kind, heading in [('food', 'Food'), ('drink', 'Drinks')] %}
+    <h2>{{ heading }}</h2>
+    <ul class="menu">
+      {% for item in items if item.kind == kind %}
+      <li data-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}">
+        {{ art(item.id, item.kind) }}
+        <h3>{{ item.name }}</h3>
+        <p>{{ item.desc }}</p>
+        <div class="buy">
+          <span class="price">RM {{ '%.2f'|format(item.price) }}</span>
+          <span class="step">
+            <button type="button" class="less" aria-label="Remove one {{ item.name }}">&minus;</button>
+            <output aria-live="polite">0</output>
+            <button type="button" class="more" aria-label="Add one {{ item.name }}">+</button>
+          </span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </div>
+  <form class="chit" id="chit">
+    <h2>Your order</h2>
+    <p class="none">Nothing here yet. Press + on a dish to add it.</p>
+    <ul></ul>
+    <div class="sum"><span>Total</span><span id="total">RM 0.00</span></div>
+    <label for="address">Deliver to</label>
+    <textarea id="address" rows="2" minlength="5" maxlength="160" required placeholder="Office, floor and street"></textarea>
+    <button class="go" disabled>Place order</button>
+    <p class="err" role="alert"></p>
+  </form>
+</div>
+<a class="jump" href="#chit"><span>See your order</span><span id="jump-total"></span></a>
+{% endblock %}
+{% block script %}
+<script>
+const cart = {}, chit = document.getElementById('chit'), $ = s => chit.querySelector(s);
+const rm = n => 'RM ' + n.toFixed(2);
+
+function draw() {
+  let total = 0;
+  $('ul').replaceChildren();
+  document.querySelectorAll('.menu li').forEach(li => {
+    const qty = cart[li.dataset.id] || 0;
+    li.classList.toggle('picked', qty > 0);
+    li.querySelector('.step').classList.toggle('on', qty > 0);
+    li.querySelector('output').textContent = qty;
+    if (!qty) return;
+    total += qty * li.dataset.price;
+    const row = document.createElement('li');
+    for (const text of [qty + '×', li.dataset.name, (qty * li.dataset.price).toFixed(2)]) {
+      row.append(Object.assign(document.createElement('span'), { textContent: text }));
+    }
+    $('ul').append(row);
+  });
+  $('.none').hidden = total > 0;
+  $('.go').disabled = !total;
+  document.getElementById('total').textContent = document.getElementById('jump-total').textContent = rm(total);
+  document.querySelector('.jump').classList.toggle('on', total > 0);
+}
+
+document.querySelectorAll('.menu').forEach(menu => menu.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  const id = button.closest('li').dataset.id;
+  const qty = Math.min(20, Math.max(0, (cart[id] || 0) + (button.classList.contains('more') ? 1 : -1)));
+  if (qty) cart[id] = qty; else delete cart[id];
+  draw();
+}));
+
+chit.addEventListener('submit', async e => {
+  e.preventDefault();
+  $('.go').disabled = true;
+  $('.err').textContent = '';
+  try {
+    const res = await fetch('/api/orders', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: cart, address: document.getElementById('address').value })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    location.href = '/delivery#' + data.orderId;
+  } catch (err) {
+    $('.err').textContent = err instanceof TypeError || err instanceof SyntaxError ? 'The stall did not answer. Check your connection and try again.' : err.message;
+    $('.go').disabled = false;
+  }
+});
+draw();
+</script>
+{% endblock %}

@@ -1,0 +1,10 @@
+.env
+mosquitto/passwd
+__pycache__/
+*.pyc
+*.db
+.venv/
+.vscode/
+submission/
+*.zip
+dh_token.txt

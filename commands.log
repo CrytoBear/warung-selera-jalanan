@@ -1,0 +1,150 @@
+﻿ipconfig
+docker compose logs -f api
+ipconfig
+docker compose logs api --tail 30
+docker compose down
+docker compose up -d
+docker compose ps
+docker compose logs --timestamps db api
+docker compose stop db
+docker compose ps
+docker compose start db
+docker compose ps
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/orders -ContentType "application/json" -Body '{"customerName":"Persistence Test 1","pickupInMinutes":15,"items":[{"menuItemId":4,"qty":2}]}'`
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/orders -ContentType "application/json" -Body '{"customerName":"Persistence Test 2","pickupInMinutes":30,"items":[{"menuItemId":3,"qty":1}]}'`
+Invoke-RestMethod -Method Put -Uri http://localhost:3000/menu/6/availability -ContentType "application/json" -Body '{"available":false}'
+docker compose exec db psql -U kopitiam -d kopitiam -c "SELECT id, customer_name, status, total_cents FROM orders ORDER BY id;"
+docker compose exec db psql -U kopitiam -d kopitiam -c "SELECT id, name, stock, available FROM menu_items ORDER BY id;"
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/orders -ContentType "application/json" -Body '{"customerName":"Persistence Test 1","pickupInMinutes":15,"items":[{"menuItemId":4,"qty":2}]}'`
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/orders -ContentType "application/json" -Body '{"customerName":"Persistence Test 2","pickupInMinutes":30,"items":[{"menuItemId":3,"qty":1}]}'`
+Invoke-RestMethod -Method Put -Uri http://localhost:3000/menu/6/availability -ContentType "application/json" -Body '{"available":false}'
+docker compose down
+docker compose up -d
+docker compose ps
+cls
+docker compose exec db psql -U kopitiam -d kopitiam -c "SELECT id, customer_name, status, total_cents FROM orders ORDER BY id;"
+docker compose exec db psql -U kopitiam -d kopitiam -c "SELECT id, name, stock, available FROM menu_items ORDER BY id;"
+clear
+docker compose down
+docker compose down
+Invoke-RestMethod -Method Put -Uri http://localhost:3000/menu/6/availability -ContentType "application/json" -Body '{"available":true}'
+docker compose up -d
+Invoke-RestMethod -Method Put -Uri http://localhost:3000/menu/6/availability -ContentType "application/json" -Body '{"available":true}'
+git checkout main
+git pull
+git branch -D fix/restore-ci-config test/bad-config
+git checkout -b fix/restore-ci-config
+cls
+docker compose up -d
+docker compose ps
+docker compose exec db psql -U kopitiam -d kopitiam -c "SELECT id, customer_name, status, total_cents FROM orders ORDER BY id;"
+docker compose exec db psql -U kopitiam -d kopitiam -c "SELECT id, name, stock, available FROM menu_items ORDER BY id;"
+docker compose down
+docker compose up -d
+docker compose ps
+docker compose exec db psql -U kopitiam -d kopitiam -c "SELECT id, customer_name, status, total_cents FROM orders ORDER BY id;"
+docker compose exec db psql -U kopitiam -d kopitiam -c "SELECT id, name, stock, available FROM menu_items ORDER BY id;"
+cd "H:\Class\Semester 6\IIB32303 -  DEVOPS ESSENTIAL\Practical Test\stall-system"
+clear
+$U = "imikal"
+$ID = "52227124091"
+function prompt { "$ID> " }
+Copy-Item .env.example .env
+docker --version
+docker compose version
+docker build --progress=plain -t stall-web:1.0.0 web
+docker history stall-web:1.0.0
+docker build --progress=plain -t stall-web:1.0.0 web
+docker history stall-web:1.0.0
+docker run -d --name stall-web -p 8080:8080 -e "STALL_NAME=Warung Selera Jalanan $ID" stall-web:1.0.0
+docker ps
+docker build --progress=plain -t stall-web:1.0.0 web
+docker images stall-web
+docker rm -f stall-web
+clear
+clear
+docker login -u imikal
+Remove-Item $f
+Remove-Variable t
+clear
+docker tag stall-web:1.0.0 "$U/stall-web:1.0.0"
+docker push "$U/stall-web:1.0.0"
+docker tag stall-web:1.0.0 "$U/stall-web:1.0.0"
+docker push "$U/stall-web:1.0.0"
+docker build --provenance=false -t "$U/stall-web:1.1.0" -t "$U/stall-web:latest" web
+docker push "$U/stall-web:1.1.0"
+docker push "$U/stall-web:latest"
+docker rmi stall-web:1.0.0 "$U/stall-web:1.0.0" "$U/stall-web:1.1.0" "$U/stall-web:latest"
+docker run -d --name stall-web -p 8080:8080 -e "STALL_NAME=Warung Selera Jalanan $ID" "$U/stall-web:1.1.0"
+docker inspect --format '{{index .RepoDigests 0}}' "$U/stall-web:1.1.0"
+clear
+docker network create stall-net
+docker run --rm -it -v "${PWD}/mosquitto:/mosquitto/config" eclipse-mosquitto:2 mosquitto_passwd -c /mosquitto/config/passwd stall
+docker run -d --name broker --network stall-net -p 1883:1883 --env-file .env -v "${PWD}/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro" -v "${PWD}/mosquitto/passwd:/mosquitto/config/passwd:ro" -v broker-data:/mosquitto/data eclipse-mosquitto:2
+docker ps
+docker logs broker
+docker exec -it broker sh -c 'mosquitto_sub -h localhost -u $MQTT_USER -P $MQTT_PASS -t stall/# -v'
+docker run --rm -v "${PWD}/mosquitto:/mosquitto/config" eclipse-mosquitto:2 chmod 644 /mosquitto/config/passwd
+docker rm -f broker
+docker run -d --name broker --network stall-net -p 1883:1883 --env-file .env -v "${PWD}/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro" -v "${PWD}/mosquitto/passwd:/mosquitto/config/passwd:ro" -v broker-data:/mosquitto/data eclipse-mosquitto:2
+docker ps -a
+docker logs broker
+docker ps 
+docker exec -it broker sh -c 'mosquitto_sub -h localhost -u $MQTT_USER -P $MQTT_PASS -t stall/# -v'
+cd "H:\Class\Semester 6\IIB32303 -  DEVOPS ESSENTIAL\Practical Test\stall-system"`
+$U = "imikal"`
+$ID = "52227124091"`
+function prompt { "$ID> " }
+clear
+docker exec broker sh -c 'mosquitto_pub -h localhost -u $MQTT_USER -P $MQTT_PASS -t stall/test -m hello'
+docker exec broker mosquitto_sub -h localhost -t stall/#
+docker build -t "$U/stall-fridge-sim:1.0.0" fridge-sim
+docker push "$U/stall-fridge-sim:1.0.0"
+docker run -d --name fridge-sim --network stall-net --env-file .env -e MQTT_HOST=broker "$U/stall-fridge-sim:1.0.0"
+docker rm -f fridge-sim
+docker run -d --name fridge-sim --network stall-net --env-file .env -e MQTT_HOST=broker -e BASE_TEMP_C=8 "$U/stall-fridge-sim:1.0.0"
+docker run -d --name fridge-cloud -e MQTT_HOST=broker.emqx.io -e MQTT_PORT=8883 -e MQTT_TLS=true -e "TOPIC_PREFIX=warung-$ID" -e FRIDGE_ID=fridge-02 "$U/stall-fridge-sim:1.0.0"
+docker run --rm -it eclipse-mosquitto:2 mosquitto_sub -h broker.emqx.io -t "warung-$ID/#" -v
+docker build -t "$U/stall-delivery-sim:1.0.0" delivery-sim
+docker push "$U/stall-delivery-sim:1.0.0"
+docker rm -f stall-web broker fridge-sim fridge-cloud
+docker network rm stall-net
+docker compose config --quiet
+docker compose up -d
+docker compose ps
+docker compose exec broker sh -c 'mosquitto_sub -h localhost -u $MQTT_USER -P $MQTT_PASS -t stall/orders/# -v'
+docker compose down
+docker compose up -d
+docker compose logs --tail 20 web fridge-sim
+docker compose restart broker
+docker run --rm -it cloudflare/cloudflared:latest tunnel --url http://host.docker.internal:8080
+docker pull cloudflare/cloudflared:latest
+docker run --rm -it cloudflare/cloudflared:latest tunnel --url http://host.docker.internal:8080
+cd "H:\Class\Semester 6\IIB32303 -  DEVOPS ESSENTIAL\Practical Test\stall-system"
+Get-Content (Get-PSReadLineOption).HistorySavePath -Tail 150 | Out-File -Encoding utf8 commands.log`
+notepad commands.log
+cd "H:\Class\Semester 6\IIB32303 -  DEVOPS ESSENTIAL\Practical Test\stall-system"
+clear
+$ID = "52227124091"
+function prompt { "$ID> " }
+docker compose down
+cd broken
+Copy-Item ..\.env .env
+docker compose up -d
+docker compose ps
+docker compose up -d
+docker compose logs --tail 5 fridge-sim
+docker compose up -d
+docker compose exec delivery-sim printenv TOPIC_PREFIX
+docker compose up -d
+docker compose down
+docker compose up -d
+docker compose exec web printenv DB_PATH
+docker compose up -d
+docker compose down
+docker compose up -d
+docker build --progress=plain -t cache-test web
+cd "H:\Class\Semester 6\IIB32303 -  DEVOPS ESSENTIAL\Practical Test\stall-system"
+docker build --progress=plain -t cache-test web
+cd "H:\Class\Semester 6\IIB32303 -  DEVOPS ESSENTIAL\Practical Test\stall-system"
+Get-Content (Get-PSReadLineOption).HistorySavePath -Tail 150 | Out-File -Encoding utf8 commands.log

@@ -1,0 +1,60 @@
+name: broken
+
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    networks: [stall-net]
+    ports:
+      - "1883:1883"
+    environment:
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+    volumes:
+      - ../mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ../mosquitto/passwd:/mosquitto/config/passwd:ro
+      - broker-data:/mosquitto/data
+
+  web:
+    image: ${DOCKERHUB_USER}/stall-web:1.1.0
+    networks: [stall-net]
+    ports:
+      - "8080:8080"
+    environment:
+      STALL_NAME: ${STALL_NAME}
+      DB_PATH: /data/orders.db
+      MQTT_HOST: broker
+      MQTT_PORT: "1883"
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+    volumes:
+      - orders-data:/data
+    depends_on: [broker]
+
+  fridge-sim:
+    image: ${DOCKERHUB_USER}/stall-fridge-sim:1.0.0
+    networks: [stall-net]
+    environment:
+      FRIDGE_ID: fridge-01
+      MQTT_HOST: broker
+      MQTT_PORT: "1883"
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+    depends_on: [broker]
+
+  delivery-sim:
+    image: ${DOCKERHUB_USER}/stall-delivery-sim:1.0.0
+    networks: [stall-net]
+    environment:
+      TOPIC_PREFIX: stall
+      MQTT_HOST: broker
+      MQTT_PORT: "1883"
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+    depends_on: [broker]
+
+networks:
+  stall-net:
+
+volumes:
+  orders-data:
+  broker-data:

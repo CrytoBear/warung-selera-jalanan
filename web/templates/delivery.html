@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Delivery tracking{% endblock %}
+{% block main %}
+<p class="lead"><strong>Where is my food?</strong> Every order moves from the stall to your door here, live. Newest first.</p>
+<div id="orders"><div class="panel wait">Loading orders.</div></div>
+{% endblock %}
+{% block script %}
+<script>
+const box = document.getElementById('orders');
+const STOPS = [['placed', 'Placed'], ['preparing', 'Preparing'], ['out_for_delivery', 'Out for delivery'], ['delivered', 'Delivered']];
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const BIKE = `<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="3" y="11" width="19" height="16" rx="2.5" fill="#c4205a"/><path d="M3 17h19" stroke="#fff" stroke-width="2"/>
+  <path d="M14 38h22l9-15h-6" fill="none" stroke="#15302a" stroke-width="4" stroke-linejoin="round"/><path d="M12 29h22l4 8H14Z" fill="#2447a0"/><path d="M45 20l7 17M41 20h8" stroke="#15302a" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M27 28l3-13 11 6" fill="none" stroke="#ffc53a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 28l9 1 1 8" fill="none" stroke="#15302a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="7.500" r="6.500" fill="#2447a0"/><path d="M33 7h6" stroke="#bfe0ef" stroke-width="4"/>
+  <g fill="#fff" stroke="#15302a" stroke-width="4"><circle cx="14" cy="39" r="6.500"/><circle cx="52" cy="39" r="6.500"/></g></svg>`;
+
+function place(el, order) {
+  const at = STOPS.findIndex(s => s[0] === order.status);
+  el.querySelector('.road i').style.width = el.querySelector('.road svg').style.left = at * 100 / 3 + '%';
+  el.querySelectorAll('.stops li').forEach((li, i) => li.className = i < at ? 'past' : i === at ? 'here' : '');
+}
+
+async function load() {
+  try {
+    const orders = await (await fetch('/api/orders')).json();
+    if (!orders.length) {
+      box.innerHTML = '<div class="panel wait">No orders yet. <a href="/">Place the first one</a>.</div>';
+      return;
+    }
+    box.querySelector('.wait')?.remove();
+    for (const o of [...orders].reverse()) {
+      let el = document.getElementById(o.orderId);
+      if (!el) {
+        const time = new Date(o.created).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+        el = Object.assign(document.createElement('section'), { id: o.orderId, className: 'panel job' + (location.hash === '#' + o.orderId ? ' mine' : '') });
+        el.innerHTML = `<header><h2>${o.orderId}</h2><span>${time}, RM ${o.total.toFixed(2)}</span></header>
+          <p class="what">${o.items.map(i => i.qty + '× ' + esc(i.name)).join(', ')}</p>
+          <div class="road"><i></i>${BIKE}</div><ol class="stops">${STOPS.map(s => `<li>${s[1]}</li>`).join('')}</ol>`;
+        box.prepend(el);
+      }
+      place(el, o);
+    }
+  } catch { /* keep the last view and try again */ }
+}
+load(); setInterval(load, 2000);
+</script>
+{% endblock %}

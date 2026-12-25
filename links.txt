@@ -1,0 +1,14 @@
+Student ID: 52227124091
+
+Docker Hub
+https://hub.docker.com/r/imikal/stall-web
+https://hub.docker.com/r/imikal/stall-fridge-sim
+https://hub.docker.com/r/imikal/stall-delivery-sim
+
+Google Site
+https://sites.google.com/view/warung-selera-jalanan-52227124
+
+GitHub
+https://github.com/CrytoBear/warung-selera-jalanan
+
+Last checked: 25 Dec 2026, 7:26 pm
